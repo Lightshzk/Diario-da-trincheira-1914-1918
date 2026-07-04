@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Diário de Trincheira, 1914–1918</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #e8dfc4;
+    --paper-dark: #dcd0ab;
+    --ink: #2b2a25;
+    --olive: #565a3f;
+    --olive-dark: #3c4030;
+    --rust: #8b3a3a;
+    --gold: #a8813f;
+    --line: #b8ac86;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    background: var(--olive-dark);
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(0,0,0,0.25), transparent 60%),
+      radial-gradient(circle at 80% 80%, rgba(0,0,0,0.3), transparent 60%);
+    font-family: 'Courier Prime', monospace;
+    color: var(--ink);
+    min-height: 100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 24px;
+  }
+  .sheet{
+    position:relative;
+    width: 100%;
+    max-width: 640px;
+    background: var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(0,0,0,0.035) 28px);
+    border: 1px solid var(--line);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 60px rgba(139,58,58,0.04);
+    padding: 28px 26px 24px;
+  }
+  .sheet::before{
+    content:"";
+    position:absolute; inset:8px;
+    border: 1px solid rgba(43,42,37,0.35);
+    pointer-events:none;
+  }
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+  }
+  h1{
+    font-family:'Special Elite', monospace;
+    font-size: 20px;
+    letter-spacing: 1px;
+    margin:0;
+    line-height:1.3;
+  }
+  .subtitle{
+    font-size: 11px;
+    color: var(--olive);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top:4px;
+  }
+  .stamp{
+    font-family:'Special Elite', monospace;
+    font-size: 11px;
+    color: var(--rust);
+    border: 2px solid var(--rust);
+    border-radius: 4px;
+    padding: 4px 8px;
+    transform: rotate(6deg);
+    white-space:nowrap;
+    opacity:0.85;
+  }
+  .stats{
+    display:grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .stat{
+    background: var(--paper-dark);
+    border:1px solid var(--line);
+    padding: 8px 10px;
+  }
+  .stat-label{
+    font-family:'Special Elite', monospace;
+    font-size: 10px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color: var(--olive-dark);
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:6px;
+  }
+  .bar-track{
+    height: 8px;
+    background: rgba(43,42,37,0.15);
+    border:1px solid rgba(43,42,37,0.3);
+  }
+  .bar-fill{
+    height:100%;
+    background: var(--olive);
+    transition: width 0.4s ease;
+  }
+  .bar-fill.moral{ background: var(--gold); }
+  .bar-fill.saude{ background: var(--rust); }
+  .day-badge{
+    font-family:'Special Elite', monospace;
+    font-size: 12px;
+    color: var(--paper);
+    background: var(--ink);
+    display:inline-block;
+    padding: 3px 10px;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  .event-date{
+    font-size: 11px;
+    color: var(--rust);
+    font-weight:700;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    margin-bottom: 4px;
+  }
+  .event-title{
+    font-family:'Special Elite', monospace;
+    font-size: 17px;
+    margin: 0 0 10px;
+    line-height:1.35;
+  }
+  .event-text{
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 18px;
+  }
+  .hist-note{
+    font-size: 11.5px;
+    color: var(--olive-dark);
+    border-left: 3px solid var(--olive);
+    padding: 6px 10px;
+    margin-bottom: 18px;
+    background: rgba(86,90,63,0.08);
+  }
+  .hist-note b{ color:var(--rust); }
+  .choices{
+    display:flex;
+    flex-direction:column;
+    gap: 10px;
+  }
+  button.choice{
+    text-align:left;
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    padding: 10px 14px;
+    font-family:'Courier Prime', monospace;
+    font-size: 13.5px;
+    cursor:pointer;
+    color: var(--ink);
+    transition: background 0.15s, transform 0.1s;
+  }
+  button.choice:hover{ background: var(--paper-dark); transform: translateX(2px); }
+  button.choice:focus-visible{ outline: 2px solid var(--rust); outline-offset:2px; }
+  .effects{
+    font-size: 11px;
+    color: var(--olive);
+    margin-top:4px;
+  }
+  .footer-line{
+    margin-top: 20px;
+    text-align:center;
+    font-size:10px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color: var(--line);
+    border-top: 1px dashed var(--line);
+    padding-top: 8px;
+  }
+  .end-screen h2{
+    font-family:'Special Elite', monospace;
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+  .end-screen p{ font-size:14px; line-height:1.6; margin-bottom:16px; }
+  .restart{
+    font-family:'Special Elite', monospace;
+    background: var(--ink);
+    color: var(--paper);
+    border:none;
+    padding: 10px 18px;
+    cursor:pointer;
+    font-size: 13px;
+    letter-spacing:1px;
+  }
+  .restart:hover{ background: var(--rust); }
+  @media (prefers-reduced-motion: reduce){
+    .bar-fill, button.choice{ transition:none; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet" id="app"></div>
+
+<script>
+const state = {
+  day: 0,
+  moral: 70,
+  suprimentos: 70,
+  saude: 70,
+  over: false
+};
+
+// Cada evento é um momento real da Primeira Guerra Mundial (1914–1918),
+// em ordem cronológica. As escolhas são fictícias, mas as consequências
+// e o contexto histórico são baseados em fatos documentados.
+const events = [
+  {
+    date: "Agosto de 1914",
+    title: "A mobilização",
+    text: "Você embarca no trem rumo à frente ocidental. As ruas estão decoradas, as bandas tocam, e todos dizem que 'estará em casa antes do Natal'.",
+    note: "O otimismo inicial de 1914 era comum nos países envolvidos — poucos esperavam uma guerra de trincheiras que duraria quatro anos.",
+    choices: [
+      { label: "Escrever uma última carta otimista para casa", effects: {moral:8, suprimentos:0, saude:0} },
+      { label: "Guardar suas rações extras com cautela", effects: {moral:-2, suprimentos:8, saude:0} }
+    ]
+  },
+  {
+    date: "Setembro de 1914",
+    title: "O impasse do Marne",
+    text: "Depois da Primeira Batalha do Marne, os exércitos param de avançar. Ambos os lados começam a cavar valas para se proteger — as primeiras trincheiras.",
+    note: "A Batalha do Marne (set/1914) encerrou a 'guerra de movimento' alemã e deu início à guerra de trincheiras que marcaria todo o conflito.",
+    choices: [
+      { label: "Cavar a trincheira mais fundo, mesmo cansado", effects: {moral:-4, suprimentos:0, saude:6} },
+      { label: "Ajudar a organizar o abrigo com o pelotão", effects: {moral:5, suprimentos:0, saude:-2} }
+    ]
+  },
+  {
+    date: "Dezembro de 1914",
+    title: "A Trégua de Natal",
+    text: "Na véspera de Natal, soldados alemães começam a cantar do outro lado da terra de ninguém. Aos poucos, homens de ambos os lados saem das trincheiras.",
+    note: "A Trégua de Natal de 1914 foi um cessar-fogo não oficial em vários pontos da frente, com soldados trocando presentes e até jogando futebol.",
+    choices: [
+      { label: "Sair da trincheira e confraternizar com o inimigo", effects: {moral:12, suprimentos:0, saude:0} },
+      { label: "Ficar de guarda, desconfiado da trégua", effects: {moral:-3, suprimentos:0, saude:3} }
+    ]
+  },
+  {
+    date: "Fevereiro de 1915",
+    title: "Chuva e lama",
+    text: "Semanas de chuva transformaram a trincheira em um lamaçal. Muitos soldados sofrem com o 'pé de trincheira', uma infecção causada pela umidade constante.",
+    note: "O 'pé de trincheira' (trench foot) afetou dezenas de milhares de soldados na Frente Ocidental por causa da exposição prolongada à água fria e lama.",
+    choices: [
+      { label: "Trocar de meias sempre que possível, mesmo gastando o estoque", effects: {moral:0, suprimentos:-8, saude:10} },
+      { label: "Aguentar firme para economizar suprimentos", effects: {moral:-3, suprimentos:5, saude:-9} }
+    ]
+  },
+  {
+    date: "Abril de 1915",
+    title: "Nuvem verde em Ypres",
+    text: "Perto de Ypres, uma nuvem esverdeada avança lentamente pelo campo. É a primeira vez que o exército alemão usa gás cloro em larga escala.",
+    note: "A Segunda Batalha de Ypres (abr/1915) marcou o primeiro uso em massa de gás cloro no front ocidental, abrindo a era da guerra química.",
+    choices: [
+      { label: "Cobrir o rosto com um pano molhado e recuar devagar", effects: {moral:-5, suprimentos:0, saude:-6} },
+      { label: "Ajudar companheiros feridos antes de se proteger", effects: {moral:6, suprimentos:0, saude:-12} }
+    ]
+  },
+  {
+    date: "Julho de 1915",
+    title: "Ratos e doença",
+    text: "Os ratos se multiplicam entre os corpos e o lixo das trincheiras, espalhando doenças. À noite, o barulho deles não deixa ninguém dormir direito.",
+    note: "A infestação de ratos era um problema real e documentado nas trincheiras, atraídos pelos restos de comida e corpos, e vetores de doenças.",
+    choices: [
+      { label: "Organizar uma limpeza coletiva da trincheira", effects: {moral:4, suprimentos:-3, saude:6} },
+      { label: "Ignorar e focar em descansar o quanto der", effects: {moral:-2, suprimentos:0, saude:-5} }
+    ]
+  },
+  {
+    date: "Novembro de 1915",
+    title: "Racionamento",
+    text: "As rações estão cada vez menores. O pão chega duro e a carne em conserva já não agrada a ninguém, mas é o que há.",
+    note: "O racionamento e a fome afetaram tropas e civis ao longo da guerra, agravando-se conforme o conflito se prolongava.",
+    choices: [
+      { label: "Dividir sua ração com um companheiro mais fraco", effects: {moral:9, suprimentos:-10, saude:-3} },
+      { label: "Guardar o que puder para os próximos dias", effects: {moral:-4, suprimentos:8, saude:0} }
+    ]
+  },
+  {
+    date: "Fevereiro de 1916",
+    title: "O inferno de Verdun",
+    text: "Ao sul, uma ofensiva alemã maciça começa em Verdun. Os rumores chegam de um bombardeio constante que já dura dias.",
+    note: "A Batalha de Verdun (fev–dez/1916) foi uma das mais longas e mortais da guerra, símbolo da guerra de desgaste.",
+    choices: [
+      { label: "Reforçar os abrigos contra bombardeios", effects: {moral:-2, suprimentos:-5, saude:8} },
+      { label: "Manter a rotina para não abalar o moral do grupo", effects: {moral:6, suprimentos:0, saude:-4} }
+    ]
+  },
+  {
+    date: "Maio de 1916",
+    title: "Cartas de casa",
+    text: "O correio finalmente chega. Há uma carta da sua família, contando as novidades e perguntando quando você vai voltar.",
+    note: "A correspondência era um dos principais elos entre soldados e suas famílias, e milhões de cartas circularam durante a guerra.",
+    choices: [
+      { label: "Ler a carta em voz alta para os companheiros", effects: {moral:10, suprimentos:0, saude:0} },
+      { label: "Guardar a carta e responder com calma depois", effects: {moral:5, suprimentos:0, saude:2} }
+    ]
+  },
+  {
+    date: "Julho de 1916",
+    title: "O primeiro dia do Somme",
+    text: "Ao amanhecer, seu batalhão avança sobre a terra de ninguém em direção às linhas alemãs. É o primeiro dia da Batalha do Somme.",
+    note: "1º de julho de 1916 é considerado o dia mais sangrento da história militar britânica, com dezenas de milhares de baixas em poucas horas.",
+    choices: [
+      { label: "Avançar junto com o pelotão, seguindo as ordens", effects: {moral:-6, suprimentos:0, saude:-14} },
+      { label: "Buscar cobertura em uma cratera de bomba", effects: {moral:-8, suprimentos:0, saude:-4} }
+    ]
+  },
+  {
+    date: "Setembro de 1916",
+    title: "Máquinas de guerra",
+    text: "Um barulho estranho de motor se aproxima. Pela primeira vez, você vê um tanque britânico avançando lentamente pelo campo de batalha.",
+    note: "O tanque britânico Mark I foi usado pela primeira vez em combate na Batalha do Somme, em setembro de 1916.",
+    choices: [
+      { label: "Avançar atrás do tanque, usando-o como proteção", effects: {moral:8, suprimentos:0, saude:-3} },
+      { label: "Manter distância, incerto sobre a nova máquina", effects: {moral:-2, suprimentos:0, saude:2} }
+    ]
+  },
+  {
+    date: "Abril de 1917",
+    title: "Os americanos entram na guerra",
+    text: "A notícia chega às trincheiras: os Estados Unidos declararam guerra à Alemanha. Muitos comemoram a esperança de reforços.",
+    note: "Os EUA entraram na Primeira Guerra Mundial em abril de 1917, após meses de pressão política e ataques submarinos alemães.",
+    choices: [
+      { label: "Comemorar a notícia com o pelotão", effects: {moral:9, suprimentos:0, saude:0} },
+      { label: "Manter os pés no chão — reforços ainda vão demorar", effects: {moral:2, suprimentos:2, saude:0} }
+    ]
+  },
+  {
+    date: "Junho de 1917",
+    title: "Motins silenciosos",
+    text: "Rumores de motins em outras unidades francesas chegam até você — soldados exaustos se recusam a atacar após ofensivas fracassadas.",
+    note: "Em 1917, motins afetaram boa parte do exército francês após o fracasso da Ofensiva Nivelle, refletindo o esgotamento das tropas.",
+    choices: [
+      { label: "Expressar suas queixas abertamente aos oficiais", effects: {moral:6, suprimentos:0, saude:-2} },
+      { label: "Seguir ordens em silêncio, evitando problemas", effects: {moral:-5, suprimentos:0, saude:0} }
+    ]
+  },
+  {
+    date: "Novembro de 1917",
+    title: "A Rússia sai da guerra",
+    text: "Notícias da Revolução Russa chegam à trincheira: o novo governo bolchevique busca a paz com a Alemanha, liberando tropas alemãs para o oeste.",
+    note: "Após a Revolução de Outubro de 1917, a Rússia negociou a saída da guerra, permitindo que a Alemanha transferisse tropas para a Frente Ocidental.",
+    choices: [
+      { label: "Reforçar posições, temendo uma ofensiva alemã maior", effects: {moral:-4, suprimentos:-4, saude:4} },
+      { label: "Tentar não pensar nisso e focar no dia a dia", effects: {moral:0, suprimentos:0, saude:0} }
+    ]
+  },
+  {
+    date: "Março de 1918",
+    title: "A Ofensiva da Primavera",
+    text: "Com tropas liberadas do leste, a Alemanha lança uma ofensiva massiva para tentar vencer antes que os americanos cheguem em força.",
+    note: "A Ofensiva da Primavera alemã (Kaiserschlacht, mar/1918) foi a última grande tentativa alemã de forçar uma vitória decisiva na guerra.",
+    choices: [
+      { label: "Resistir na linha, mesmo com poucos suprimentos", effects: {moral:5, suprimentos:-10, saude:-6} },
+      { label: "Recuar taticamente para uma posição mais segura", effects: {moral:-6, suprimentos:0, saude:4} }
+    ]
+  },
+  {
+    date: "Junho de 1918",
+    title: "A gripe chega às trincheiras",
+    text: "Um número crescente de soldados adoece com febre alta e fraqueza. É o início do que ficará conhecido como gripe espanhola.",
+    note: "A pandemia de gripe espanhola começou a se espalhar em 1918, agravada pelas condições de guerra, e mataria mais pessoas que o próprio conflito.",
+    choices: [
+      { label: "Isolar os doentes o quanto der, mesmo com poucos recursos", effects: {moral:-2, suprimentos:-4, saude:8} },
+      { label: "Continuar a rotina normalmente", effects: {moral:2, suprimentos:0, saude:-10} }
+    ]
+  },
+  {
+    date: "Agosto de 1918",
+    title: "A Ofensiva dos Cem Dias",
+    text: "Forças aliadas, agora reforçadas pelos americanos, lançam uma contraofensiva coordenada que começa a empurrar os alemães para trás.",
+    note: "A Ofensiva dos Cem Dias (ago–nov/1918) foi a série de vitórias aliadas que levou diretamente ao fim da guerra.",
+    choices: [
+      { label: "Avançar com confiança junto aos reforços", effects: {moral:10, suprimentos:0, saude:-5} },
+      { label: "Avançar com cautela, ainda temendo uma armadilha", effects: {moral:3, suprimentos:0, saude:-1} }
+    ]
+  },
+  {
+    date: "11 de Novembro de 1918",
+    title: "O Armistício",
+    text: "Às 11h da manhã, o silêncio toma conta da frente pela primeira vez em quatro anos. O armistício foi assinado. A guerra, para você, terminou.",
+    note: "O Armistício de Compiègne, assinado em 11 de novembro de 1918, encerrou os combates na Frente Ocidental.",
+    choices: [
+      { label: "Sair da trincheira e celebrar com os companheiros", effects: {moral:15, suprimentos:0, saude:0} },
+      { label: "Ficar em silêncio, pensando nos que não voltaram", effects: {moral:6, suprimentos:0, saude:0} }
+    ]
+  }
+];
+
+function clamp(v){ return Math.max(0, Math.min(100, v)); }
+
+function applyChoice(effects){
+  state.moral = clamp(state.moral + effects.moral);
+  state.suprimentos = clamp(state.suprimentos + effects.suprimentos);
+  state.saude = clamp(state.saude + effects.saude);
+  state.day++;
+  render();
+}
+
+function checkGameOver(){
+  if(state.saude <= 0) return {type:"saude"};
+  if(state.moral <= 0) return {type:"moral"};
+  if(state.suprimentos <= 0) return {type:"suprimentos"};
+  if(state.day >= events.length) return {type:"vitoria"};
+  return null;
+}
+
+function restart(){
+  state.day = 0; state.moral = 70; state.suprimentos = 70; state.saude = 70; state.over = false;
+  render();
+}
+
+function statsHTML(){
+  return `
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label"><span>Moral</span><span>${state.moral}</span></div>
+      <div class="bar-track"><div class="bar-fill moral" style="width:${state.moral}%"></div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label"><span>Suprimentos</span><span>${state.suprimentos}</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${state.suprimentos}%"></div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label"><span>Saúde</span><span>${state.saude}</span></div>
+      <div class="bar-track"><div class="bar-fill saude" style="width:${state.saude}%"></div></div>
+    </div>
+  </div>`;
+}
+
+function effectText(effects){
+  const parts = [];
+  if(effects.moral) parts.push(`Moral ${effects.moral>0?"+":""}${effects.moral}`);
+  if(effects.suprimentos) parts.push(`Suprimentos ${effects.suprimentos>0?"+":""}${effects.suprimentos}`);
+  if(effects.saude) parts.push(`Saúde ${effects.saude>0?"+":""}${effects.saude}`);
+  return parts.join(" · ") || "sem efeito imediato";
+}
+
+const endings = {
+  saude: {
+    title: "Baixa",
+    text: "Ferimentos e exaustão foram demais. Você é retirado da linha de frente para tratamento — como milhões de outros soldados feridos ao longo da guerra."
+  },
+  moral: {
+    title: "Esgotamento",
+    text: "O peso psicológico da guerra o consome. Casos como o seu, hoje descritos como choque de guerra (shell shock), afetaram centenas de milhares de soldados."
+  },
+  suprimentos: {
+    title: "Sem recursos",
+    text: "Sem comida, água ou munição suficientes, sua unidade não consegue mais resistir. O racionamento insuficiente foi uma realidade em várias frentes da guerra."
+  },
+  vitoria: {
+    title: "Sobrevivente do Armistício",
+    text: "Você chega até o fim da guerra em novembro de 1918. Mais de 9 milhões de soldados morreram no conflito — cada decisão sua ao longo do caminho poderia ter tido outro desfecho."
+  }
+};
+
+function render(){
+  const app = document.getElementById('app');
+  const over = checkGameOver();
+
+  if(over){
+    const e = endings[over.type];
+    app.innerHTML = `
+      <header>
+        <div>
+          <h1>Diário de Trincheira</h1>
+          <div class="subtitle">1914 – 1918</div>
+        </div>
+        <div class="stamp">FIM DE LINHA</div>
+      </header>
+      ${statsHTML()}
+      <div class="end-screen">
+        <div class="day-badge">Dia ${state.day} de ${events.length}</div>
+        <h2>${e.title}</h2>
+        <p>${e.text}</p>
+        <button class="restart" onclick="restart()">Recomeçar o diário</button>
+      </div>
+      <div class="footer-line">Trabalho de História — E.E. Dona Indá — 1ª Guerra Mundial</div>
+    `;
+    return;
+  }
+
+  const ev = events[state.day];
+  app.innerHTML = `
+    <header>
+      <div>
+        <h1>Diário de Trincheira</h1>
+        <div class="subtitle">1914 – 1918</div>
+      </div>
+      <div class="stamp">CENSURADO</div>
+    </header>
+    ${statsHTML()}
+    <div class="day-badge">Dia ${state.day + 1} de ${events.length}</div>
+    <div class="event-date">${ev.date}</div>
+    <div class="event-title">${ev.title}</div>
+    <div class="event-text">${ev.text}</div>
+    <div class="hist-note"><b>Nota histórica:</b> ${ev.note}</div>
+    <div class="choices">
+      ${ev.choices.map((c, i) => `
+        <button class="choice" onclick="applyChoice(${JSON.stringify(c.effects).replace(/"/g,'&quot;')})">
+          ${c.label}
+          <div class="effects">${effectText(c.effects)}</div>
+        </button>
+      `).join('')}
+    </div>
+    <div class="footer-line">Trabalho de História — E.E. Dona Indá — 1ª Guerra Mundial</div>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
